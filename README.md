@@ -7,7 +7,7 @@
 [![linux](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_linux.yml/badge.svg?branch=main)](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_linux.yml)
 [![windows](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_windows.yml/badge.svg?branch=main)](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_windows.yml)
 [![macos](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_macos.yml/badge.svg?branch=main)](https://github.com/ChengzhuUwU/LuisaComputeSimulator/actions/workflows/cmake_macos.yml)
-[![License](https://img.shields.io/github/license/ChengzhuUwU/LuisaComputeSimulator)](LICENSE)
+[![License: Apache 2.0-NC](https://img.shields.io/badge/License-Apache_2.0--NC-blue.svg)](LICENSE)
 
 LuisaComputeSimulator is a **high-performance cross-platform physics simulator** built on [LuisaCompute](https://github.com/LuisaGroup/LuisaCompute). It provides real-time simulation of **soft bodies, cloth, and rigid bodies** with **penetration-free contact handling**, accelerated by GPU/CPU backends.
 
@@ -365,7 +365,10 @@ More compiling details can be found at [BUILD.md](/Document/Build.md)
 
 ## 📄 License
 
-This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+This project is licensed under the [Apache 2.0-NC License](LICENSE).
+Earlier contributions made under the [Apache License 2.0](LICENSES/Apache-2.0.txt) remain available under those terms.
+
+All new original contributions are licensed exclusively under the Apache 2.0-NC License. Previously published versions retain their original licenses. The inclusion of historical license texts does not constitute an alternative license grant for new code.
 
 ---
 
