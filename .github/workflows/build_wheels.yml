@@ -30,6 +30,7 @@ jobs:
         env:
           CIBW_BUILD: "cp313-manylinux*"
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_ENVIRONMENT_PASS_LINUX: CMAKE_ARGS
           CIBW_BEFORE_ALL: |
             cat /etc/os-release
             dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
@@ -38,20 +39,13 @@ jobs:
           CIBW_REPAIR_WHEEL_COMMAND: >-
             auditwheel show {wheel} && auditwheel repair -w {dest_dir} {wheel}
             --exclude libvulkan.so.1
-            --exclude libluisa-core.so
-            --exclude libluisa-ast.so
-            --exclude libluisa-dsl.so
-            --exclude libluisa-runtime.so
-            --exclude libluisa-xir.so
-            --exclude libluisa-osl.so
-            --exclude libluisa-backend-vulkan.so
-            --exclude libluisa-validation-layer.so
           CMAKE_ARGS: >-
             -D LUISA_COMPUTE_ENABLE_CUDA=OFF
             -D LUISA_COMPUTE_ENABLE_VULKAN=ON
             -D LUISA_COMPUTE_ENABLE_METAL=OFF
             -D LUISA_COMPUTE_ENABLE_DX=OFF
             -D LUISA_COMPUTE_ENABLE_FALLBACK=OFF
+            -D LCS_BUILD_MAIN_APPLICATION=OFF
         run: |
           python -m pip install -U cibuildwheel
           python -m cibuildwheel --output-dir wheelhouse
@@ -82,7 +76,9 @@ jobs:
         run: |
           export CC=/opt/homebrew/opt/llvm/bin/clang
           export CXX=/opt/homebrew/opt/llvm/bin/clang++
-          export CMAKE_ARGS="-D LUISA_COMPUTE_ENABLE_CUDA=OFF -D LUISA_COMPUTE_ENABLE_VULKAN=OFF -D LUISA_COMPUTE_ENABLE_METAL=ON -D LUISA_COMPUTE_ENABLE_DX=OFF -D LUISA_COMPUTE_ENABLE_FALLBACK=OFF"
+          export CXXFLAGS="-D_LIBCPP_ENABLE_CXX20_REMOVED_TYPE_TRAITS"
+          export CIBW_REPAIR_WHEEL_COMMAND_MACOS="delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v {wheel}"
+          export CMAKE_ARGS="-D LCS_BUILD_MAIN_APPLICATION=OFF -D LUISA_COMPUTE_ENABLE_CUDA=OFF -D LUISA_COMPUTE_ENABLE_VULKAN=OFF -D LUISA_COMPUTE_ENABLE_METAL=ON -D LUISA_COMPUTE_ENABLE_DX=OFF -D LUISA_COMPUTE_ENABLE_FALLBACK=OFF"
           python3 -m pip install -U cibuildwheel --break-system-packages
           export MACOSX_DEPLOYMENT_TARGET=${{ matrix.os }}.0
           python3 -m cibuildwheel --output-dir wheelhouse
@@ -94,19 +90,13 @@ jobs:
           path: ./wheelhouse/*.whl
 
   build-windows:
-    name: windows-2025
-    runs-on: windows-2025
+    name: windows-2022
+    runs-on: windows-2022
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Vulkan SDK
-        uses: johnnynunez/setup-vulkan-sdk@v1
-        with:
-          vulkan-query-version: 1.4.304.1
-          vulkan-components: Vulkan-Headers, Vulkan-Loader
-          vulkan-use-cache: true
-
+      # The pinned LuisaCompute bundles Vulkan headers and the volk loader.
       - name: Setup Ninja
         uses: ashutoshvarma/setup-ninja@master
         with:
@@ -120,12 +110,14 @@ jobs:
       - name: Build wheels
         shell: cmd
         env:
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: ""
           CMAKE_ARGS: >-
             -D LUISA_COMPUTE_ENABLE_CUDA=OFF
             -D LUISA_COMPUTE_ENABLE_VULKAN=ON
             -D LUISA_COMPUTE_ENABLE_DX=OFF
             -D LUISA_COMPUTE_ENABLE_METAL=OFF
             -D LUISA_COMPUTE_ENABLE_FALLBACK=OFF
+            -D LCS_BUILD_MAIN_APPLICATION=OFF
         run: |
           python -m pip install -U cibuildwheel
           python -m cibuildwheel --output-dir wheelhouse

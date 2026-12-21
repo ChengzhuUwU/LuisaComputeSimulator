@@ -9,7 +9,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "luisa-compute-simulator"
-version = "0.1.0"
+version = "3.1"
 description = "Python bindings for LuisaComputeSimulator"
 requires-python = ">=3.10"
 dependencies = [
@@ -30,3 +30,11 @@ gui = [
 [tool.scikit-build]
 cmake.version = ">=3.26"
 build-dir = "build/{wheel_tag}"
+wheel.license-files = ["LICENSE", "LICENSES/Apache-2.0.txt"]
+
+[tool.scikit-build.cmake.define]
+# Match LuisaCompute's $ORIGIN/../lib search path even on manylinux RPM images.
+CMAKE_INSTALL_LIBDIR = "lib"
+
+[tool.cibuildwheel]
+test-command = "python {project}/PythonBindings/tests/check_wheel.py"
