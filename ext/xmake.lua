@@ -30,6 +30,10 @@ lc_options = {
     lc_vk_backend = cfg_bool(false, "lc_vk_backend"),
     lc_vk_support = cfg_bool(false, "lc_vk_support"),
     lc_metal_backend = cfg_bool(true, "lc_metal_backend") and is_host("macosx"),
+    -- if_conversion.cpp and mem2reg.cpp define the same file-local helper.
+    lc_enable_unity_build = false,
+    -- lcpp uses typeid and the Python extension needs matching runtime typeinfo.
+    lc_rtti = true,
     lc_enable_mimalloc = true,
     lc_enable_api = false,
     lc_enable_clangcxx = false,

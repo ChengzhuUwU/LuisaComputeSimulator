@@ -65,7 +65,6 @@ if(LCS_BUILD_MAIN_APPLICATION)
     target_link_libraries(app_simulation PRIVATE 
         luisa::compute 
         luisa-compute-solver-lib
-        luisa-compute-solver-ext-yyjson
         )
     target_link_libraries(app_integration PRIVATE 
         luisa::compute 

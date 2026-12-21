@@ -194,7 +194,8 @@ jobs:
         run: .venv/bin/python -c "import lcs_py; print('lcs_py imported successfully')"
 
   windows:
-    runs-on: windows-latest
+    # MSVC 14.52 crashes with C1001 in narrow_phase.cpp on windows-latest.
+    runs-on: windows-2022
 
     strategy:
       fail-fast: false
@@ -280,6 +281,7 @@ jobs:
       - name: Build
         run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }}
         env:
+          CL: /MP4
           CCACHE_DIR: ${{ github.workspace }}/.ccache
 
       - name: Build stubs

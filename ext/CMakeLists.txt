@@ -6,14 +6,16 @@ include(FetchContent)
 # LuisaCompute
 #
 if (NOT TARGET luisa::compute)
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/LuisaCompute.commit" LCS_LUISA_COMPUTE_REV LIMIT_COUNT 1)
     FetchContent_Declare(
         luisa_compute
         GIT_REPOSITORY https://github.com/LuisaGroup/LuisaCompute.git # https://gitee.com/celeste-huohuo/LuisaCompute.git
-        GIT_TAG 8fda2e0268c09bc3051cde913a612836036397d9
-        # GIT_TAG next
-        # GIT_SUBMODULES ""
+        # Fetch full history so the pinned commit remains reachable after stable advances.
+        GIT_TAG ${LCS_LUISA_COMPUTE_REV}
+        # The stable snapshot points at an unavailable fork. Keep its exact gitlink.
+        GIT_CONFIG core.longpaths=true
+                   submodule.src/ext/spirv-headers.url=https://github.com/KhronosGroup/SPIRV-Headers.git
         SOURCE_DIR ${CMAKE_SOURCE_DIR}/ext/luisaCompute
-        GIT_SHALLOW TRUE
     )
     FetchContent_Populate(luisa_compute)
     set(LuisaCompute_SOURCE_DIR ${luisa_compute_SOURCE_DIR})
@@ -47,6 +49,7 @@ if (NOT TARGET luisa::compute)
         add_subdirectory(${LuisaCompute_SOURCE_DIR})
     endif()
 endif ()
+# luisa::compute already exports yyjson. A second copy conflicts with luisa-core.dll.
 target_link_libraries(luisa-compute-solver-lib PUBLIC luisa::compute) #  ipc::toolkit
 
 message(STATUS "Use LUISA_COMPUTE_ENABLE_EXPERIMENTAL_CUDA_LLVM_CODEGEN : ${LUISA_COMPUTE_ENABLE_EXPERIMENTAL_CUDA_LLVM_CODEGEN} ")
@@ -203,23 +206,3 @@ endif()
 #     target_compile_definitions(luisa-compute-solver-lib PRIVATE USE_AMGCL_FOR_SIM)
 #     target_link_libraries(luisa-compute-solver-lib PRIVATE amgcl::amgcl)
 # endif()
-
-
-#
-# yyjson
-#
-if (NOT TARGET yyjson)
-    find_package(yyjson QUIET)
-    if (yyjson_FOUND)
-        target_link_libraries(luisa-compute-solver-lib PRIVATE yyjson::yyjson)
-    else ()
-        add_library(luisa-compute-solver-ext-yyjson-interface INTERFACE)
-        target_include_directories(luisa-compute-solver-ext-yyjson-interface INTERFACE
-                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/embed_yyjson>)
-        add_library(luisa-compute-solver-ext-yyjson OBJECT embed_yyjson/yyjson.c embed_yyjson/yyjson.h)
-        target_link_libraries(luisa-compute-solver-ext-yyjson PUBLIC luisa-compute-solver-ext-yyjson-interface)
-        if (UNIX AND NOT APPLE)
-            set_target_properties(luisa-compute-solver-ext-yyjson PROPERTIES POSITION_INDEPENDENT_CODE ON)
-        endif ()
-    endif ()
-endif()

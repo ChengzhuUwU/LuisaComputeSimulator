@@ -57,27 +57,19 @@ function install_lc()
                 git_clone_or_pull(git_address, subdir, branch)
             end)
         end
-        local function add_lc_ext_git_job(job_name, subdir, git_address, branch)
-            local job = add_git_job(job_name, subdir, git_address, branch)
-            jobs:add_orders("LuisaCompute", job_name)
-            return job
-        end
-        ------------------------------ LuisaCompute And Extensions ------------------------------
-        add_git_job("LuisaCompute", lc_path, "https://github.com/LuisaGroup/LuisaCompute.git", "stable")
-        add_lc_ext_git_job("xxhash", path.join(lc_path, "src/ext/xxhash"), "https://github.com/Cyan4973/xxHash.git")
-        add_lc_ext_git_job("spdlog", path.join(lc_path, "src/ext/spdlog"), "https://github.com/LuisaGroup/spdlog.git")
-        add_lc_ext_git_job("mimalloc", path.join(lc_path, "src/ext/EASTL/packages/mimalloc"), "https://github.com/LuisaGroup/mimalloc.git")
-        add_lc_ext_git_job("eabase", path.join(lc_path, "src/ext/EASTL/packages/EABase"), "https://github.com/LuisaGroup/EABase.git")
-        add_lc_ext_git_job("eastl", path.join(lc_path, "src/ext/EASTL"), "https://github.com/LuisaGroup/EASTL.git")
-        jobs:add_orders("eastl", "eabase")
-        jobs:add_orders("eastl", "mimalloc")
-        add_lc_ext_git_job("marl", path.join(lc_path, "src/ext/marl"), "https://github.com/LuisaGroup/marl.git")
-        add_lc_ext_git_job("glfw", path.join(lc_path, "src/ext/glfw"), "https://github.com/glfw/glfw.git")
-        add_lc_ext_git_job("magic_enum", path.join(lc_path, "src/ext/magic_enum"), "https://github.com/Neargye/magic_enum")
-        add_lc_ext_git_job("imgui", path.join(lc_path, "src/ext/imgui"), "https://github.com/ocornut/imgui.git", "docking")
-        add_lc_ext_git_job("reproc", path.join(lc_path, "src/ext/reproc"), "https://github.com/LuisaGroup/reproc.git")
-        add_lc_ext_git_job("stb", path.join(lc_path, "src/ext/stb/stb"), "https://github.com/nothings/stb.git")
-        add_lc_ext_git_job("yyjson", path.join(lc_path, "src/ext/yyjson"), "https://github.com/ibireme/yyjson.git")
+        jobs:add("LuisaCompute", function()
+            local rev = io.readfile(path.join(ext_path, "LuisaCompute.commit")):trim()
+            if is_empty_folder(lc_path) then
+                os.execv("git", {"clone", "-c", "core.longpaths=true", "--no-checkout",
+                                 "https://github.com/LuisaGroup/LuisaCompute.git", lc_path})
+            else
+                os.execv("git", {"-C", lc_path, "fetch", "origin", rev})
+            end
+            os.execv("git", {"-C", lc_path, "checkout", "--detach", rev})
+            os.execv("git", {"-C", lc_path, "-c",
+                             "submodule.src/ext/spirv-headers.url=https://github.com/KhronosGroup/SPIRV-Headers.git",
+                             "submodule", "update", "--init", "--recursive"})
+        end)
         ------------------------------ Extensions ------------------------------
         add_git_job("implot", path.join(ext_path, "implot"), "https://github.com/epezent/implot.git")
         add_git_job("nlohmann_json", path.join(ext_path, "nlohmann_json"), "https://github.com/nlohmann/json.git")

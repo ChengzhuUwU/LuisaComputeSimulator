@@ -13,7 +13,6 @@ target_include_directories(lcs_py PRIVATE
 
 target_link_libraries(lcs_py PRIVATE
     luisa-compute-solver-lib
-    luisa-compute-solver-ext-yyjson
     luisa::compute
 )
 

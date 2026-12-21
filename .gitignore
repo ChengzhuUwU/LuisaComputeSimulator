@@ -27,6 +27,7 @@ imgui.ini
 ext/*
 !ext/xmake.lua
 !ext/CMakeLists.txt
+!ext/LuisaCompute.commit
 !ext/polyscope_pch.h
 !ext/glad_ogl33
 !ext/embed_yyjson
